@@ -31,6 +31,8 @@ function describeSharedError(error: unknown, action: 'check in' | 'check out'): 
       }
     case 'VALIDATION_FAILED':
       return { message: error.message, alreadySubmitted: false }
+    case 'NOT_A_WORK_DAY':
+      return { message: 'Today is not a work day in your schedule, so there is no attendance to submit.', alreadySubmitted: false }
     default:
       return error.code === 'ATTENDANCE_ALREADY_SUBMITTED' ||
         error.code === 'NOT_CHECKED_IN' ||

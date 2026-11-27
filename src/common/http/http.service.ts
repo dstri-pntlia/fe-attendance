@@ -32,4 +32,8 @@ export class HttpService {
   patch<T, B = unknown>(url: string, body?: B, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
     return this.client.patch<T>(url, body, config)
   }
+
+  delete<T = void>(url: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+    return this.client.delete<T>(url, config)
+  }
 }

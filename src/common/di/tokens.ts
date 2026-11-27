@@ -7,6 +7,8 @@ export const TOKENS = {
   EmployeeRepository: 'IEmployeeRepository',
   AttendanceDataSource: 'IAttendanceDataSource',
   AttendanceRepository: 'IAttendanceRepository',
+  WorkScheduleDataSource: 'IWorkScheduleDataSource',
+  WorkScheduleRepository: 'IWorkScheduleRepository',
 } as const
 
 export type Token = (typeof TOKENS)[keyof typeof TOKENS]

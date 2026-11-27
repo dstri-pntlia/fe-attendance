@@ -29,10 +29,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Log in with email and password
-         * @description Sets the `refresh_token` cookie (HttpOnly, SameSite=Lax, Path=/api/v1/auth). Every failure returns the same `INVALID_CREDENTIALS` error. Rate limited to 5 attempts per minute per IP and email.
-         */
         post: operations["AuthController_login"];
         delete?: never;
         options?: never;
@@ -49,10 +45,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Get a new access token (and a new refresh token) from the cookie
-         * @description Uses the `refresh_token` cookie; no body. The refresh token is a signed JWT with no server-side record: it stops working when it expires, or when the user is deactivated or their password changes. A rejected token clears the cookie.
-         */
         post: operations["AuthController_refresh"];
         delete?: never;
         options?: never;
@@ -69,10 +61,6 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Clear the refresh token cookie
-         * @description Idempotent; works without a bearer token. Refresh tokens are stateless, so this only removes the cookie: a copy of the token stays valid until it expires.
-         */
         post: operations["AuthController_logout"];
         delete?: never;
         options?: never;
@@ -87,7 +75,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The current user */
         get: operations["AuthController_me"];
         put?: never;
         post?: never;
@@ -110,10 +97,6 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Change the current user’s password
-         * @description Invalidates every existing access and refresh token and clears the refresh cookie; the client must log in again. A wrong current password returns `CURRENT_PASSWORD_INCORRECT`, a new password that breaks the policy or equals the current one returns `VALIDATION_FAILED`. Rate limited to 5 attempts per minute per IP.
-         */
         patch: operations["AuthController_changePassword"];
         trace?: never;
     };
@@ -165,6 +148,38 @@ export interface paths {
         patch: operations["EmployeesController_updateStatus"];
         trace?: never;
     };
+    "/api/v1/work-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WorkSchedulesController_findAll"];
+        put?: never;
+        post: operations["WorkSchedulesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WorkSchedulesController_findOne"];
+        put?: never;
+        post?: never;
+        delete: operations["WorkSchedulesController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["WorkSchedulesController_update"];
+        trace?: never;
+    };
     "/api/v1/departments": {
         parameters: {
             query?: never;
@@ -174,11 +189,27 @@ export interface paths {
         };
         get: operations["DepartmentsController_findAll"];
         put?: never;
-        post?: never;
+        post: operations["DepartmentsController_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/departments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DepartmentsController_findOne"];
+        put?: never;
+        post?: never;
+        delete: operations["DepartmentsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["DepartmentsController_update"];
         trace?: never;
     };
     "/api/v1/attendances/check-in": {
@@ -268,7 +299,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Attendance counts for one work date */
         get: operations["AttendanceController_getSummary"];
         put?: never;
         post?: never;
@@ -350,7 +380,7 @@ export interface components {
             user: components["schemas"]["UserResponseDto"];
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "INVALID_ID" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "CURRENT_PASSWORD_INCORRECT" | "FORBIDDEN" | "EMPLOYEE_PROFILE_REQUIRED" | "NOT_FOUND" | "EMPLOYEE_EMAIL_TAKEN" | "EMPLOYEE_NUMBER_TAKEN" | "ATTENDANCE_ALREADY_SUBMITTED" | "NOT_CHECKED_IN" | "ALREADY_CHECKED_OUT" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE_TYPE" | "CANNOT_DEACTIVATE_SELF" | "DEPARTMENT_NOT_FOUND" | "TOO_MANY_REQUESTS" | "INTERNAL_ERROR";
+        ErrorCode: "VALIDATION_FAILED" | "INVALID_ID" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "CURRENT_PASSWORD_INCORRECT" | "FORBIDDEN" | "EMPLOYEE_PROFILE_REQUIRED" | "NOT_FOUND" | "EMPLOYEE_EMAIL_TAKEN" | "EMPLOYEE_NUMBER_TAKEN" | "ATTENDANCE_ALREADY_SUBMITTED" | "NOT_CHECKED_IN" | "ALREADY_CHECKED_OUT" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE_TYPE" | "CANNOT_DEACTIVATE_SELF" | "DEPARTMENT_NOT_FOUND" | "DEPARTMENT_CODE_TAKEN" | "DEPARTMENT_NAME_TAKEN" | "DEPARTMENT_IN_USE" | "WORK_SCHEDULE_NOT_FOUND" | "WORK_SCHEDULE_NAME_TAKEN" | "WORK_SCHEDULE_IN_USE" | "NOT_A_WORK_DAY" | "TOO_MANY_REQUESTS" | "INTERNAL_ERROR";
         ErrorResponseDto: {
             /** @example 409 */
             statusCode: number;
@@ -387,6 +417,8 @@ export interface components {
             code: string;
             /** @example Engineering */
             name: string;
+            /** Format: uuid */
+            workScheduleId: string | null;
         };
         EmployeeResponseDto: {
             /** Format: uuid */
@@ -461,6 +493,98 @@ export interface components {
              */
             status: "ACTIVE" | "INACTIVE";
         };
+        WorkScheduleResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Office Hours */
+            name: string;
+            /** @example 09:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
+            /**
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workDays: number[];
+            /** @example 15 */
+            lateToleranceMinutes: number;
+        };
+        CreateWorkScheduleDto: {
+            /** @example Office Hours */
+            name: string;
+            /** @example 09:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
+            /**
+             * @description ISO weekdays: 1 = Monday … 7 = Sunday
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workDays: number[];
+            /**
+             * @description Minutes after startTime before a check-in is late; 0 when omitted
+             * @example 15
+             */
+            lateToleranceMinutes?: number;
+        };
+        UpdateWorkScheduleDto: {
+            /** @example Office Hours */
+            name?: string;
+            /** @example 09:00 */
+            startTime?: string;
+            /** @example 17:00 */
+            endTime?: string;
+            /**
+             * @description ISO weekdays: 1 = Monday … 7 = Sunday
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workDays?: number[];
+            /**
+             * @description Minutes after startTime before a check-in is late; 0 when omitted
+             * @example 15
+             */
+            lateToleranceMinutes?: number;
+        };
+        CreateDepartmentDto: {
+            /** @example ENG */
+            code: string;
+            /** @example Engineering */
+            name: string;
+            /**
+             * Format: uuid
+             * @description Work schedule for every employee in the department; null falls back to the WORK_START_TIME default on every day.
+             */
+            workScheduleId?: string | null;
+        };
+        UpdateDepartmentDto: {
+            /** @example ENG */
+            code?: string;
+            /** @example Engineering */
+            name?: string;
+            /**
+             * Format: uuid
+             * @description Work schedule for every employee in the department; null falls back to the WORK_START_TIME default on every day.
+             */
+            workScheduleId?: string | null;
+        };
         CheckInDto: {
             /**
              * Format: binary
@@ -521,6 +645,10 @@ export interface components {
             workDate: string;
             checkedIn: boolean;
             attendance: components["schemas"]["AttendanceResponseDto"] | null;
+            /** @description The department's schedule; null means the WORK_START_TIME default on every day. */
+            workSchedule: components["schemas"]["WorkScheduleResponseDto"] | null;
+            /** @description Whether a check-in is allowed on workDate. */
+            isWorkDay: boolean;
         };
         AttendanceSummaryResponseDto: {
             /**
@@ -1047,6 +1175,274 @@ export interface operations {
             };
         };
     };
+    WorkSchedulesController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleResponseDto"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    WorkSchedulesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkScheduleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    WorkSchedulesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    WorkSchedulesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `WORK_SCHEDULE_IN_USE` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    WorkSchedulesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkScheduleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     DepartmentsController_findAll: {
         parameters: {
             query?: never;
@@ -1065,6 +1461,231 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DepartmentsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDepartmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DepartmentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DepartmentsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description `DEPARTMENT_IN_USE` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DepartmentsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDepartmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

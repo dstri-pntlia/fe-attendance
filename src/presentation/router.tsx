@@ -8,6 +8,8 @@ import { EmployeeLayout } from '@/presentation/layout/employee-layout'
 import { RootLayout } from '@/presentation/layout/root-layout'
 import HrDashboardPage from '@/presentation/pages/admin'
 import MonitoringPage from '@/presentation/pages/admin/attendances'
+import DepartmentListPage from '@/presentation/pages/admin/departments'
+import WorkScheduleListPage from '@/presentation/pages/admin/work-schedules'
 import EmployeeListPage from '@/presentation/pages/admin/employees'
 import EmployeeFormPage from '@/presentation/pages/admin/employees/form'
 import ChangePasswordPage from '@/presentation/pages/account/password'
@@ -56,6 +58,8 @@ export const routes: RouteObject[] = [
               { path: 'employees', element: <EmployeeListPage /> },
               { path: 'employees/new', element: <EmployeeFormPage mode="create" /> },
               { path: 'employees/:id/edit', element: <EmployeeFormPage mode="edit" /> },
+              { path: 'departments', element: <DepartmentListPage /> },
+              { path: 'work-schedules', element: <WorkScheduleListPage /> },
               { path: 'attendances', element: <MonitoringPage /> },
               { path: 'password', element: <ChangePasswordPage backTo="/admin" /> },
             ],
