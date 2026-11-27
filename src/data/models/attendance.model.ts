@@ -1,0 +1,33 @@
+import type { IsoDate, IsoDateTime } from '@/core/types/api'
+import type { Department } from '@/data/models/department.model'
+import type { EmployeeSummary } from '@/data/models/employee.model'
+
+export type AttendanceStatus = 'ON_TIME' | 'LATE'
+
+export type AttendancePhotoType = 'checkin' | 'checkout'
+
+export interface Attendance {
+  id: string
+  workDate: IsoDate
+  checkInAt: IsoDateTime
+  checkOutAt: IsoDateTime | null
+  status: AttendanceStatus
+  notes: string | null
+  photoUrl: string
+  employee?: EmployeeSummary & { department: Department }
+}
+
+export interface TodayAttendance {
+  workDate: IsoDate
+  checkedIn: boolean
+  attendance: Attendance | null
+}
+
+export interface AttendanceSummary {
+  date: IsoDate
+  activeEmployees: number
+  checkedIn: number
+  onTime: number
+  late: number
+  notCheckedIn: number
+}
