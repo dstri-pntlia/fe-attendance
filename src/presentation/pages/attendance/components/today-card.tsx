@@ -1,5 +1,7 @@
 import type { Attendance, TodayAttendance } from '@/data/models/attendance.model'
+import type { WorkSchedule } from '@/data/models/work-schedule.model'
 import { AuthenticatedImage } from '@/presentation/components/attendance/authenticated-image'
+import { WorkScheduleNote } from '@/presentation/components/attendance/work-schedule-note'
 import { Button, ButtonLink } from '@/presentation/components/ui/button'
 import { Card } from '@/presentation/components/ui/card'
 import { ArrowRightIcon, CameraIcon, CheckIcon, ClockIcon, FileTextIcon } from '@/presentation/components/ui/icons'
@@ -43,8 +45,9 @@ export function TodayCard({ today, isPending, isError, error, onRetry, onViewDet
   }
 
   const attendance = today.attendance
-  if (!today.checkedIn || !attendance) return <PendingCard />
-  if (!attendance.checkOutAt) return <WorkingCard attendance={attendance} onViewDetails={onViewDetails} />
+  if (!today.checkedIn || !attendance) return <PendingCard schedule={today.workSchedule ?? null} isWorkDay={today.isWorkDay !== false} />
+  if (!attendance.checkOutAt)
+    return <WorkingCard attendance={attendance} schedule={today.workSchedule} onViewDetails={onViewDetails} />
 
   return (
     <Card className="overflow-hidden">
@@ -101,7 +104,15 @@ export function TodayCard({ today, isPending, isError, error, onRetry, onViewDet
   )
 }
 
-function WorkingCard({ attendance, onViewDetails }: { attendance: Attendance; onViewDetails: () => void }) {
+function WorkingCard({
+  attendance,
+  schedule,
+  onViewDetails,
+}: {
+  attendance: Attendance
+  schedule: WorkSchedule | null
+  onViewDetails: () => void
+}) {
   const now = useNow(1000)
   return (
     <Card className="relative overflow-hidden border-brand-200 bg-gradient-to-br from-brand-50 via-surface to-surface">
@@ -124,6 +135,7 @@ function WorkingCard({ attendance, onViewDetails }: { attendance: Attendance; on
           <p className="mt-1.5 text-sm text-slate-600">
             When you finish, take a photo and check out. The server records your check-out time.
           </p>
+          <WorkScheduleNote schedule={schedule} className="mt-3" />
           <div className="mt-5 flex flex-col gap-2 sm:mt-6 sm:flex-row sm:items-center">
             <ButtonLink
               to="/attendance/check-in"
@@ -149,7 +161,7 @@ function WorkingCard({ attendance, onViewDetails }: { attendance: Attendance; on
   )
 }
 
-function PendingCard() {
+function PendingCard({ schedule, isWorkDay }: { schedule: WorkSchedule | null; isWorkDay: boolean }) {
   const now = useNow(1000)
   return (
     <Card className="relative overflow-hidden border-brand-200 bg-gradient-to-br from-brand-50 via-surface to-surface">
@@ -162,27 +174,32 @@ function PendingCard() {
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-line">
               <ClockIcon size={13} />
-              Not checked in yet
+              {isWorkDay ? 'Not checked in yet' : 'Day off'}
             </span>
             <span className="text-sm font-semibold text-slate-900 tabular-nums sm:hidden">
               {formatTime(now)} <span className="font-medium text-slate-400">{APP_TIMEZONE_LABEL}</span>
             </span>
           </div>
           <h2 className="mt-4 text-xl font-semibold tracking-tight text-balance text-slate-900">
-            Ready to start? Check in for today.
+            {isWorkDay ? 'Ready to start? Check in for today.' : 'Today is not a work day.'}
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Take a photo at your workspace and submit. The server records your check-in time.
+            {isWorkDay
+              ? 'Take a photo at your workspace and submit. The server records your check-in time.'
+              : 'Your schedule has no work today, so there is nothing to check in. Enjoy your day.'}
           </p>
-          <ButtonLink
-            to="/attendance/check-in"
-            size="lg"
-            className="mt-5 w-full sm:mt-6 sm:w-auto"
-            leftIcon={<CameraIcon size={18} />}
-            rightIcon={<ArrowRightIcon size={17} />}
-          >
-            Check in now
-          </ButtonLink>
+          <WorkScheduleNote schedule={schedule} className="mt-3" />
+          {isWorkDay && (
+            <ButtonLink
+              to="/attendance/check-in"
+              size="lg"
+              className="mt-5 w-full sm:mt-6 sm:w-auto"
+              leftIcon={<CameraIcon size={18} />}
+              rightIcon={<ArrowRightIcon size={17} />}
+            >
+              Check in now
+            </ButtonLink>
+          )}
         </div>
         <div className="hidden shrink-0 rounded-2xl bg-surface/80 px-6 py-5 text-center shadow-card ring-1 ring-line sm:block sm:min-w-44">
           <p className="text-xs font-medium tracking-wider text-slate-500 uppercase">Current time</p>

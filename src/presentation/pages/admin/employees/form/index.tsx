@@ -13,6 +13,7 @@ import {
   BriefcaseIcon,
   BuildingIcon,
   CalendarIcon,
+  ClockIcon,
   EyeIcon,
   EyeOffIcon,
   InfoIcon,
@@ -26,6 +27,8 @@ import { EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/presentation/c
 import { StatusBadge } from '@/presentation/components/ui/status-badge'
 import { useToast } from '@/presentation/components/ui/toast-context'
 import { useDepartments } from '@/presentation/queries/department.queries'
+import { useWorkSchedules } from '@/presentation/queries/work-schedule.queries'
+import { formatWorkDays } from '@/common/lib/work-days'
 import { useNow } from '@/common/hooks/use-now'
 import { addDays, formatDate, formatDateTime, formatTime, todayInJakarta } from '@/common/lib/datetime'
 import { EmployeeStatusDialog } from '@/presentation/pages/admin/employees/components/employee-status-dialog'
@@ -343,6 +346,14 @@ function EmployeeForm({
 
 function ProfileCard({ employee, onChangeStatus }: { employee: Employee; onChangeStatus: () => void }) {
   const active = employee.status === 'ACTIVE'
+  const schedules = useWorkSchedules()
+  const scheduleId = employee.department.workScheduleId
+  const schedule = schedules.data?.find((s) => s.id === scheduleId)
+  const scheduleText = !scheduleId
+    ? 'Default schedule'
+    : schedule
+      ? `${schedule.name} · ${schedule.startTime}–${schedule.endTime}, ${formatWorkDays(schedule.workDays)}`
+      : 'Loading schedule…'
   return (
     <Card>
       <div className="flex flex-col items-center px-5 pt-6 pb-5 text-center">
@@ -355,6 +366,7 @@ function ProfileCard({ employee, onChangeStatus }: { employee: Employee; onChang
           { icon: BuildingIcon, label: 'Department', value: employee.department.name },
           { icon: BriefcaseIcon, label: 'Position', value: employee.position },
           { icon: CalendarIcon, label: 'Hired', value: formatDate(employee.hireDate) },
+          { icon: ClockIcon, label: 'Work schedule', value: scheduleText },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex items-center gap-3">
             <Icon size={16} className="shrink-0 text-slate-400" />

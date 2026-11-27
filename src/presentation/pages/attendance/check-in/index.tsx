@@ -3,12 +3,14 @@ import { useLocation } from 'react-router'
 import type { Attendance, TodayAttendance } from '@/data/models/attendance.model'
 import { AttendanceDetailModal } from '@/presentation/components/attendance/attendance-detail-modal'
 import { AuthenticatedImage } from '@/presentation/components/attendance/authenticated-image'
+import { WorkScheduleNote } from '@/presentation/components/attendance/work-schedule-note'
 import { Button, ButtonLink } from '@/presentation/components/ui/button'
 import { Card, CardBody, CardHeader } from '@/presentation/components/ui/card'
 import { FormField } from '@/presentation/components/ui/form-field'
 import {
   AlertCircleIcon,
   ArrowRightIcon,
+  CalendarIcon,
   CameraIcon,
   CheckIcon,
   ClockIcon,
@@ -17,7 +19,7 @@ import {
   LockIcon,
 } from '@/presentation/components/ui/icons'
 import { PageHeader } from '@/presentation/components/ui/page-header'
-import { ErrorState, LoadingBlock, Skeleton } from '@/presentation/components/ui/states'
+import { EmptyState, ErrorState, LoadingBlock, Skeleton } from '@/presentation/components/ui/states'
 import { StatusBadge } from '@/presentation/components/ui/status-badge'
 import { Textarea } from '@/presentation/components/ui/textarea'
 import { useNow } from '@/common/hooks/use-now'
@@ -80,6 +82,21 @@ function CheckInPageView() {
     )
   } else if (today.data.checkedIn && today.data.attendance) {
     content = <CheckOutForm attendance={today.data.attendance} onStaleStatus={today.refetch} />
+  } else if (today.data.isWorkDay === false) {
+    content = (
+      <Card>
+        <EmptyState
+          icon={<CalendarIcon size={20} />}
+          title="Today is not a work day"
+          description={<WorkScheduleNote schedule={today.data.workSchedule} className="justify-center" />}
+          action={
+            <ButtonLink to="/attendance" variant="secondary" size="sm">
+              Back to dashboard
+            </ButtonLink>
+          }
+        />
+      </Card>
+    )
   } else {
     content = (
       <form

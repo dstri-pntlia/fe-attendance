@@ -1,3 +1,4 @@
+import type { WorkSchedule } from '@/data/models/work-schedule.model'
 import type { IsoDate, IsoDateTime } from '@/core/types/api'
 import type { Department } from '@/data/models/department.model'
 import type { EmployeeSummary } from '@/data/models/employee.model'
@@ -21,6 +22,9 @@ export interface TodayAttendance {
   workDate: IsoDate
   checkedIn: boolean
   attendance: Attendance | null
+  /** null: the department has no schedule, so the default start time applies on every day. */
+  workSchedule: WorkSchedule | null
+  isWorkDay: boolean
 }
 
 export interface AttendanceSummary {
